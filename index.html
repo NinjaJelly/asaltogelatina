@@ -413,7 +413,6 @@ kbd{font-family:var(--display);font-size:.8rem;background:#3b2858;color:var(--te
 .loot span{font-size:1.3rem}.loot.rare{background:conic-gradient(from 0deg,#ffd1ec,#fff6d0,#c6ffe0,#d6e4ff,#ffd1ec);box-shadow:0 3px 0 #0d0716,0 0 18px #ffd43b}
 @keyframes lootIn{from{opacity:0;transform:translateY(12px) scale(.7)}to{opacity:1;transform:none}}
 .chip.advice{border-radius:12px;width:100%;line-height:1.25;padding:6px 10px;background:color-mix(in srgb,var(--sc) 22%,#1a1028);border-color:var(--sc);color:#fff;font-weight:800}
-#fpsMeter{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:60;background:rgba(10,6,18,.82);color:#7cff8a;font:700 12px/1.2 ui-monospace,monospace;padding:4px 8px;border-radius:8px;pointer-events:none}
 #endStatsBox{text-align:left;margin:8px 0}
 .es-mvp{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:linear-gradient(#fff6d0,#ffd97a);color:var(--ink)}
 .es-mvp canvas{width:46px;height:46px;flex:none}.es-mvp em{display:block;font-style:normal;font-weight:800;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:#a3175c}
@@ -651,7 +650,7 @@ canvas.mascot{display:block;pointer-events:none}
 .oven-fire{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:.95rem}
 .oven.full .oven-ic{animation:passGlow 1s ease-in-out infinite alternate}
 .oven-btns{display:flex;gap:8px;flex-wrap:wrap}
-.oven-btns .ad-btn{width:auto}
+.oven-btns>button{flex:1 1 150px}.oven-btns .ad-btn{width:auto}
 .cake-item canvas{width:48px;height:48px;flex:none}
 .btn-sell.fresh:not(.confirm){background:linear-gradient(#c6ffe0,#7ff0b8);color:#063a22}
 /* ── Poki: hueco para su botón (píldora) arriba en móvil vertical */
@@ -764,7 +763,7 @@ canvas.mascot{display:block;pointer-events:none}
         <button role="tab" data-tab="prizes" aria-selected="false">Premios<span class="dot" id="prizeDot" hidden></span></button>
         <button role="tab" data-tab="daily" aria-selected="false">Reto diario<span class="dot" id="dailyDot"></span></button>
         <button role="tab" data-tab="ach" aria-selected="false">Logros</button>
-        <button role="tab" data-tab="rank" aria-selected="false">Ranking</button>
+        <button role="tab" data-tab="rank" aria-selected="false">Récords</button>
         <button role="tab" data-tab="store" aria-selected="false">Tienda</button>
         <button role="tab" data-tab="skins" aria-selected="false">Aspecto</button>
         <button role="tab" data-tab="help" aria-selected="false">Cómo jugar</button>
@@ -833,7 +832,7 @@ canvas.mascot{display:block;pointer-events:none}
       <div class="ladder" id="ladder"></div>
       <div class="label" style="margin:12px 0 6px" id="specialLbl">Gelatinas especiales</div>
       <div class="matrix" id="matrix"></div>
-      <div class="keys" style="margin-top:12px"><span><kbd>1</kbd>–<kbd>9</kbd> torres</span><span><kbd>Espacio</kbd> oleada</span><span><kbd>Z</kbd> <kbd>X</kbd> mejorar</span><span><kbd>P</kbd> pausa</span><span><kbd>F</kbd> velocidad</span><span><kbd>V</kbd> vista 3D</span><span><kbd>Mayús</kbd> colocar varias</span><span><kbd>Esc</kbd> cancelar o pausa</span><span><kbd>Flechas</kbd> mover cursor</span><span><kbd>Enter</kbd> colocar o seleccionar</span><span><kbd>Tab</kbd> siguiente torre</span><span><kbd>º</kbd> fps</span><span>🎮 Mando compatible</span></div>
+      <div class="keys" style="margin-top:12px"><span><kbd>1</kbd>–<kbd>9</kbd> torres</span><span><kbd>Espacio</kbd> oleada</span><span><kbd>Z</kbd> <kbd>X</kbd> mejorar</span><span><kbd>P</kbd> pausa</span><span><kbd>F</kbd> velocidad</span><span><kbd>V</kbd> vista 3D</span><span><kbd>Mayús</kbd> colocar varias</span><span><kbd>Esc</kbd> cancelar o pausa</span><span><kbd>Flechas</kbd> mover cursor</span><span><kbd>Enter</kbd> colocar o seleccionar</span><span><kbd>Tab</kbd> siguiente torre</span><span>🎮 Mando compatible</span></div>
     </div>
     <div class="menu-msg" id="menuMsg" role="status" hidden></div>
     <div class="ov-actions">
@@ -866,7 +865,6 @@ canvas.mascot{display:block;pointer-events:none}
     <div id="endStatsBox"></div>
   </div>
 </div>
-<div id="fpsMeter" hidden></div>
 <div id="tutHand" hidden aria-hidden="true"><svg viewBox="0 0 48 56"><path d="M16 30V9a4 4 0 0 1 8 0v15l2-1a4 4 0 0 1 5 2l1 1a4 4 0 0 1 5 2l1 1a4 4 0 0 1 5 3v9c0 7-5 13-12 13h-5c-4 0-7-2-9-5l-8-11a4 4 0 0 1 6-5z" fill="#fff" stroke="#2a1840" stroke-width="3" stroke-linejoin="round"/></svg></div>
 
 <script>
@@ -3586,19 +3584,6 @@ class UIManager {
       b.addEventListener('click', () => { if (!pr.buyBoost(id)) { this.menuNope(b, `Te faltan ${B.cost - pr.gold} de oro para ${B.name}`); return; } g.audio.init(); g.audio.gift(); this.menuOk(`+1 ${B.name}`); this.refreshGold(true); this.renderStore(); });
       it.appendChild(b); grid.appendChild(it);
     }
-    // Emblemas
-    grid = sec('Emblemas', 'Salen junto a tu nombre en el ranking mundial. Los más raros solo salen en cofres.');
-    for (const e of EMBLEMS) {
-      if (e.id === 'ninguno') continue;
-      const own = pr.has('emblem', e.id), worn = g.settings.emblem === e.id, it = document.createElement('div'); it.className = 'st-item' + (e.cost < 0 ? ' rare' : '');
-      it.innerHTML = `<span class="st-ic big">${e.icon}</span><div class="st-name">${e.name}<small>${e.cost === -2 ? 'Solo en el Pase de Confitería' : e.cost < 0 ? 'Raro · solo en cofres' : 'Emblema'}</small></div>`;
-      const b = document.createElement('button');
-      const wear = () => { g.settings.emblem = g.settings.emblem === e.id ? 'ninguno' : e.id; g.saveSettings(); Ranking.setEmblem(g.settings.emblem); this.renderStore(); };
-      if (own) { b.className = worn ? 'st-own worn' : 'st-buy'; b.textContent = worn ? '✓ Puesto' : 'Ponerlo'; b.title = worn ? 'Pulsa para quitarlo' : ''; b.addEventListener('click', wear); }
-      else if (e.cost < 0) { b.className = 'st-wait'; b.textContent = e.cost === -2 ? '🎟️ Del Pase' : '🎁 En cofres'; b.disabled = true; }
-      else { b.className = 'st-buy' + (pr.gold < e.cost ? ' poor' : ''); b.innerHTML = `Comprar ${goldTag(e.cost)}`; b.addEventListener('click', () => { if (!pr.buy('emblem', e.id)) { this.menuNope(b, `Te faltan ${e.cost - pr.gold} de oro para el emblema ${e.name}`); return; } g.audio.init(); g.audio.gift(); this.menuOk(`¡Emblema ${e.name}! Ya lo llevas puesto`); g.settings.emblem = 'ninguno'; wear(); this.refreshGold(true); }); }
-      it.appendChild(b); grid.appendChild(it);
-    }
     // Evoluciones
     const evo = document.createElement('section'); evo.className = 'st-sec';
     evo.innerHTML = `<h3>Evoluciones</h3><p class="muted">El primer nivel de cada ruta es gratis. Los niveles 2 y 3 se desbloquean con oro (también desde el panel de la torre). Así se verá la torre en cada nivel:</p>`;
@@ -4857,7 +4842,6 @@ class Game {
     cv.addEventListener('pointercancel', () => { this.pointerDown = false; this.ghost.visible = false; });
     cv.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') this.ghost.visible = false; this.hover = null; });
     window.addEventListener('keydown', (ev) => {
-      if (ev.key === '`' || ev.key === 'º' || ev.key === '\\') { this.showFps = !this.showFps; $('#fpsMeter').hidden = !this.showFps; return; }
       if (ev.key === 'Escape') {
         if (this.placing || this.placingItem || this.selected) { this.cancelPlacing(); this.select(null); return; }
         if (!this.ui.el.ovMenu.hidden) { if (this.state === 'playing') this.closeMenu(); return; }
@@ -5772,7 +5756,6 @@ class Game {
     pf.n++; pf.t += rdt;
     if (pf.t >= 0.5) {
       pf.fps = pf.n / pf.t; pf.n = 0; pf.t = 0;
-      if (this.showFps) { const m = $('#fpsMeter'); m.hidden = false; m.textContent = `${Math.round(pf.fps)} fps · ${this.enemies.length} criaturas · ${this.particles.length} partículas`; }
       if (this.state === 'playing' && !this.paused && this.waves.active && !document.hidden && pf.fps < 40) pf.low += 0.5; else pf.low = 0;
       if (pf.low >= 3 && !this.lowPerf) {
         this.lowPerf = true;
@@ -6003,48 +5986,8 @@ const Ads = {
 // Puntos = rondas x 100 (+2.000 si ganas), multiplicados por la dificultad y por lo difícil que es el mapa
 const DIFF_SCORE = { easy: 1, normal: 1.5, hard: 2.2, nightmare: 3.5 };
 function scoreFor(round, won, diffId, mapDiff) { return Math.round((round * 100 + (won ? 2000 : 0)) * (DIFF_SCORE[diffId] || 1) * (1 + (mapDiff - 1) * 0.15)); }
-// Ranking mundial: solo existe dentro de Claude (capacidad db). Cada jugador tiene un documento ranking/<su id> con su mejor partida.
-const Ranking = {
-  db: null, user: null, me: null, rows: [], loaded: false, err: null, unsub: null, names: {}, onChange: null, state: 'off',
-  init() {
-    const c = window.claude; if (!c || typeof c.use !== 'function') return;
-    this.state = 'loading';
-    Promise.all([c.use('db'), c.use('user')]).then(([db, user]) => {
-      if (!db) { this.state = 'off'; this.changed(); return; }
-      this.db = db; this.user = user; this.state = 'on';
-      if (user) user.id().then(id => { this.me = id; this.changed(); }).catch(() => {});
-      this.changed();
-    }).catch(() => { this.state = 'off'; this.changed(); });
-  },
-  changed() { if (this.onChange) try { this.onChange(); } catch (e) { /* la interfaz no está lista */ } },
-  subscribe() {
-    if (!this.db || this.unsub) return;
-    const timer = setTimeout(() => { if (!this.loaded) { this.err = 'timeout'; this.changed(); } }, 10000);
-    this.unsub = this.db.collection('ranking').orderBy('score', 'desc').limit(25).onSnapshot((s) => {
-      clearTimeout(timer); this.loaded = true; this.err = null;
-      this.rows = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
-      const ids = this.rows.map(r => r.id).filter(id => !(id in this.names));
-      if (ids.length && this.user) this.user.profiles(ids).then(ps => { for (const id of ids) this.names[id] = ps[id] || null; this.changed(); }).catch(() => {});
-      this.changed();
-    }, (e) => { clearTimeout(timer); this.err = e && e.code || 'error'; this.changed(); });
-  },
-  // Cambia tu emblema en el ranking si ya tienes una partida subida
-  setEmblem(id) {
-    if (!this.db || !this.me) return;
-    const ref = this.db.collection('ranking').doc(this.me);
-    ref.get().then((s) => { if (s.exists && s.data().emblem !== id) return ref.update({ emblem: id }); }).catch(() => {});
-  },
-  // Sube la partida solo si mejora la que ya tienes en el ranking
-  submit(entry) {
-    if (!this.db || !this.me) return Promise.resolve('off');
-    const ref = this.db.collection('ranking').doc(this.me);
-    return ref.get().then((s) => {
-      const old = s.exists ? s.data() : null;
-      if (old && (old.score | 0) >= entry.score) return (entry.emblem && old.emblem !== entry.emblem ? ref.update({ emblem: entry.emblem }) : Promise.resolve()).then(() => 'kept');
-      return ref.set(entry).then(() => 'saved');
-    }).catch((e) => (e && e.code) || 'error');
-  },
-};
+// Sin ranking online: los récords son solo locales (el guardado usa el almacenamiento del navegador).
+const Ranking = { onChange: null, init() {}, setEmblem() {}, submit() { return Promise.resolve('off'); } };
 
 // ───────────────────────── Logros ─────────────────────────
 // prog devuelve [actual, objetivo]; los que tienen skin desbloquean una exclusiva
@@ -7375,8 +7318,6 @@ class View3D {
 }
 
 const game = new Game();
-window.asaltoGelatina = game; // acceso para depurar desde la consola
-game.debug = { getSprite, setCreatureMode, Tower, spriteCache, Profile, drawCake, paintMascot, CAKE_SEL, T, I18N_C };
 })();
 </script>
 </body>
